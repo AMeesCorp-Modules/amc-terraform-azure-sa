@@ -1,5 +1,5 @@
 module "storage_account" {
-  source = "git::https://github.com/AMeesCorp-Modules/terraform-azure-sa.git?ref=v5.0.0"
+  source = "git::https://github.com/AMeesCorp-Modules/terraform-azure-sa.git?ref=v5.1.0"
 
   storage = merge(var.storage, {
     account_replication_type        = "GRS"
