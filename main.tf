@@ -7,6 +7,7 @@ module "storage_account" {
     default_to_oauth_authentication = true
     public_network_access           = "Disabled"
     min_tls_version                 = "TLS1_2"
+    https_traffic_only_enabled      = true
     network_rules = merge(
       var.storage.network_rules,
       {
