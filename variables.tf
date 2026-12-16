@@ -1,3 +1,128 @@
+variable "endpoints" {
+  description = "Contains all private endpoint configuration"
+  type = map(object({
+    name                          = string
+    subnet_id                     = string
+    resource_group_name           = optional(string)
+    location                      = optional(string)
+    custom_network_interface_name = optional(string)
+    edge_zone                     = optional(string)
+    tags                          = optional(map(string))
+    private_service_connection = object({
+      name                              = optional(string)
+      is_manual_connection              = optional(bool, false)
+      private_connection_resource_id    = optional(string)
+      subresource_names                 = optional(list(string))
+      private_connection_resource_alias = optional(string)
+      request_message                   = optional(string)
+    })
+    private_dns_zone_group = optional(object({
+      name                 = optional(string)
+      private_dns_zone_ids = list(string)
+    }))
+    ip_configurations = optional(map(object({
+      name               = optional(string)
+      private_ip_address = string
+      member_name        = optional(string)
+      subresource_name   = optional(string)
+    })), {})
+  }))
+}
+
+variable "location" {
+  description = "default azure region to be used."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.location != null || alltrue([for k, v in var.endpoints : lookup(v, "location", null) != null])
+    error_message = "location must be set either on each endpoint or as the outer global."
+  }
+}
+
+variable "resource_group_name" {
+  description = "default resource group to be used."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.resource_group_name != null || alltrue([for k, v in var.endpoints : lookup(v, "resource_group_name", null) != null])
+    error_message = "resource_group_name must be set either on each endpoint or as the outer global."
+  }
+}
+
+variable "tags" {
+  description = "tags to be added to the resources"
+  type        = map(string)
+  default     = {}
+}
+
+
+variable "role_assignments" {
+  description = "Contains all role assignment configuration"
+  type = map(object({
+    type                       = string
+    display_name               = optional(string)
+    upn                        = optional(string)
+    object_id                  = optional(string)
+    include_transitive_members = optional(bool)
+    mail_enabled               = optional(bool)
+    mail_nickname              = optional(string)
+    security_enabled           = optional(bool)
+    client_id                  = optional(string)
+    mail                       = optional(string)
+    employee_id                = optional(string)
+    roles = map(object({
+      existing_role_definition               = optional(bool, false)
+      role_definition_id                     = optional(string)
+      description                            = optional(string)
+      skip_service_principal_aad_check       = optional(bool)
+      condition                              = optional(string)
+      condition_version                      = optional(string)
+      delegated_managed_identity_resource_id = optional(string)
+      scopes = map(object({
+        id            = string
+        assignment_id = optional(string)
+      }))
+    }))
+  }))
+
+  validation {
+    condition = alltrue([
+      for k, v in var.role_assignments :
+      contains(["Group", "User", "ServicePrincipal", "Application"], v.type)
+    ])
+    error_message = "Each role assignment type must be one of: Group, User, ServicePrincipal, Application."
+  }
+
+  validation {
+    condition = alltrue([
+      for k, v in var.role_assignments :
+      v.object_id != null || v.display_name != null || (v.type == "User" && v.upn != null)
+    ])
+    error_message = "Each role assignment must have at least one principal identifier: object_id, display_name (for Group/ServicePrincipal/Application), or upn (for User)."
+  }
+}
+
+variable "role_definitions" {
+  description = "Contains all custom role definition configuration"
+  type = map(object({
+    name               = optional(string)
+    scope              = string
+    role_definition_id = optional(string)
+    description        = optional(string)
+    assignable_scopes  = list(string)
+    permissions = optional(object({
+      actions          = optional(list(string))
+      not_actions      = optional(list(string))
+      data_actions     = optional(list(string))
+      not_data_actions = optional(list(string))
+    }))
+  }))
+  default = {}
+}
+
+
 variable "storage" {
   description = "Contains all storage configuration"
   type = object({
