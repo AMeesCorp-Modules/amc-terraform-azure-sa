@@ -4,6 +4,7 @@ module "storage_account" {
   storage = {
     name                            = var.storage.name
     resource_group_name             = var.storage.resource_group_name
+    location                        = var.storage.location
     shared_access_key_enabled       = false
     default_to_oauth_authentication = true
 
