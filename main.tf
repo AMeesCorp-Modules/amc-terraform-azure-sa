@@ -28,7 +28,7 @@ module "private_endpoint" {
 }
 
 module "rbac" {
-  source = "git::https://github.com/AMeesCorp-Modules/terraform-azure-rbac.git?ref=4.0.0"
+  source = "git::https://github.com/AMeesCorp-Modules/terraform-azure-rbac.git?ref=v4.0.0"
 
   role_assignments = var.role_assignments
 }  
