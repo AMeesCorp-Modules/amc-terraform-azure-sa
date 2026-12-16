@@ -9,6 +9,7 @@ module "storage_account" {
     default_to_oauth_authentication = true
     public_network_access           = "Disabled"
     min_tls_version                 = "TLS1_2"
+    local_user_enabled              = false
 
     network_rules = {
       bypass         = ["None"]
