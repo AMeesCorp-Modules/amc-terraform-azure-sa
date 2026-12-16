@@ -18,11 +18,10 @@ module "storage_account" {
   })
 }
 
-#  module "private_endpoint" {
-#    source = "git::https://github.com/AMeesCorp-Modules/terraform-azure-pe.git?ref=v3.1.0"
-#  }
+module "private_endpoint" {
+  source = "git::https://github.com/AMeesCorp-Modules/terraform-azure-pe.git?ref=v3.1.0"
+}
 
-#  module "rbac" {
-#    source = "git::https://github.com/AMeesCorp-Modules/terraform-azure-rbac.git"
-#  }
-  
+module "rbac" {
+  source = "git::https://github.com/AMeesCorp-Modules/terraform-azure-rbac.git"
+}
